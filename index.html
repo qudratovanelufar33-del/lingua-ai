@@ -132,6 +132,10 @@ main{padding:18px 14px 96px}
 @media(max-width:600px){.g2,.g3{grid-template-columns:minmax(0,1fr)}.hero{padding:40px 0 48px}.sec{padding:52px 0}.card{padding:16px}.m{max-width:94%}}
 @media(max-width:380px){.wrap{padding:0 14px}.nav .wrap{gap:8px}.nav .logo .t{font-size:16px}.hero h1{font-size:32px}.preview .grid.g2{grid-template-columns:minmax(0,1fr)}.scale .lab{font-size:10px}}
 .hero .wrap>*,.split>*{min-width:0}
+.founder{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:center;max-width:860px;padding:28px}
+.founder .face{width:200px;height:200px;border-radius:28px;overflow:hidden;background:linear-gradient(135deg,var(--navy),var(--blue) 60%,var(--violet));display:grid;place-items:center;color:#fff;font:700 56px var(--display)}
+.founder .face img{width:100%;height:100%;object-fit:cover}.founder h2{margin-bottom:8px}.founder p{margin-top:12px}
+@media(max-width:600px){.founder{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:22px}.founder .face{width:150px;height:150px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -166,10 +170,23 @@ let toastT;
 function toast(msg) { $$('.toast').forEach(t => t.remove()); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = msg; document.body.append(d); clearTimeout(toastT); toastT = setTimeout(() => d.remove(), 2800); }
 
 /* ===== Language preview (navigation and headline) ===== */
+/* ===== Founder block: put the photo file name here, e.g. 'asoschi.jpg' ===== */
+const FOUNDER_PHOTO = '';
+const ABOUT = {
+ en:{title:'About the founder',name:'Nilufar Qudratova',role:'Founder of the project',text:['I am from Shahrisabz and study English teaching at Shahrisabz State University.','I started this platform to make preparing for the Multilevel exam easier for English learners. The app was built with the help of AI.'],note:'This is an early prototype. Your feedback helps to improve it.'},
+ uz:{title:'Asoschi haqida',name:'Nilufar Qudratova',role:'Loyiha asoschisi',text:['Shahrisabzdanman, Shahrisabz davlat universitetida ingliz tili o‘qitish yo‘nalishida o‘qiyman.','Ingliz tili o‘rganuvchilarga Multilevel imtihoniga tayyorlanishni osonlashtirish uchun shu platformani boshladim. Ilova AI yordamida yaratildi.'],note:'Bu dastlabki namuna. Fikringiz uni yaxshilashga yordam beradi.'},
+ ru:{title:'Об основателе',name:'Nilufar Qudratova',role:'Основатель проекта',text:['Я из Шахрисабза, изучаю преподавание английского языка в Шахрисабзском государственном университете.','Я начинаю этот проект, чтобы изучающим английский было проще готовиться к экзамену Multilevel. Приложение создано с помощью ИИ.'],note:'Это ранний прототип. Ваши отзывы помогут сделать его лучше.'}
+};
+function aboutCard() {
+ const a = ABOUT[S.lang];
+ const pic = FOUNDER_PHOTO ? `<img src="${FOUNDER_PHOTO}" alt="${a.name}">` : '<span aria-hidden="true">NQ</span>';
+ return `<div class="card founder"><div class="face">${pic}</div><div><h2>${a.name}</h2><span class="tag v">${a.role}</span>${a.text.map(p => `<p>${p}</p>`).join('')}<p class="small muted">${a.note}</p></div></div>`;
+}
+
 const T = {
- en:{dashboard:'Dashboard',courses:'My Courses',cefr:'CEFR Preparation',tutor:'AI Tutor',practice:'Practice',mocks:'Mock Exams',teachers:'Find a Teacher',progress:'My Progress',settings:'Settings',login:'Log in',signup:'Sign up',h1:'Your English Journey. Smarter with AI.',sub:'Master English, prepare for CEFR and achieve your target score with personalised learning and AI-powered feedback.',start:'Start Learning',explore:'Explore Exams',features:'Features',exams:'Exams',aitutor:'AI Tutor',findt:'Teachers'},
- uz:{dashboard:'Boshqaruv paneli',courses:'Kurslarim',cefr:'CEFR tayyorgarligi',tutor:'AI repetitor',practice:'Mashqlar',mocks:'Sinov imtihonlari',teachers:'O‘qituvchi topish',progress:'Natijalarim',settings:'Sozlamalar',login:'Kirish',signup:'Ro‘yxatdan o‘tish',h1:'Ingliz tili sari yo‘lingiz. AI bilan yanada aqlli.',sub:'Ingliz tilini o‘rganing, CEFR imtihoniga tayyorlaning va shaxsiy reja hamda AI fikr-mulohazalari bilan maqsadingizga erishing.',start:'O‘qishni boshlash',explore:'Imtihonlarni ko‘rish',features:'Imkoniyatlar',exams:'Imtihonlar',aitutor:'AI repetitor',findt:'O‘qituvchilar'},
- ru:{dashboard:'Панель',courses:'Мои курсы',cefr:'Подготовка к CEFR',tutor:'ИИ-репетитор',practice:'Практика',mocks:'Пробные экзамены',teachers:'Найти учителя',progress:'Мой прогресс',settings:'Настройки',login:'Войти',signup:'Регистрация',h1:'Ваш путь в английском. Умнее с ИИ.',sub:'Учите английский, готовьтесь к CEFR и достигайте цели с персональным планом и обратной связью от ИИ.',start:'Начать учиться',explore:'Смотреть экзамены',features:'Возможности',exams:'Экзамены',aitutor:'ИИ-репетитор',findt:'Учителя'}
+ en:{dashboard:'Dashboard',courses:'My Courses',cefr:'CEFR Preparation',tutor:'AI Tutor',practice:'Practice',mocks:'Mock Exams',teachers:'Find a Teacher',progress:'My Progress',settings:'Settings',about:'About the founder',login:'Log in',signup:'Sign up',h1:'Your English Journey. Smarter with AI.',sub:'Master English, prepare for CEFR and achieve your target score with personalised learning and AI-powered feedback.',start:'Start Learning',explore:'Explore Exams',features:'Features',exams:'Exams',aitutor:'AI Tutor',findt:'Teachers'},
+ uz:{dashboard:'Boshqaruv paneli',courses:'Kurslarim',cefr:'CEFR tayyorgarligi',tutor:'AI repetitor',practice:'Mashqlar',mocks:'Sinov imtihonlari',teachers:'O‘qituvchi topish',progress:'Natijalarim',settings:'Sozlamalar',about:'Asoschi haqida',login:'Kirish',signup:'Ro‘yxatdan o‘tish',h1:'Ingliz tili sari yo‘lingiz. AI bilan yanada aqlli.',sub:'Ingliz tilini o‘rganing, CEFR imtihoniga tayyorlaning va shaxsiy reja hamda AI fikr-mulohazalari bilan maqsadingizga erishing.',start:'O‘qishni boshlash',explore:'Imtihonlarni ko‘rish',features:'Imkoniyatlar',exams:'Imtihonlar',aitutor:'AI repetitor',findt:'O‘qituvchilar'},
+ ru:{dashboard:'Панель',courses:'Мои курсы',cefr:'Подготовка к CEFR',tutor:'ИИ-репетитор',practice:'Практика',mocks:'Пробные экзамены',teachers:'Найти учителя',progress:'Мой прогресс',settings:'Настройки',about:'Об основателе',login:'Войти',signup:'Регистрация',h1:'Ваш путь в английском. Умнее с ИИ.',sub:'Учите английский, готовьтесь к CEFR и достигайте цели с персональным планом и обратной связью от ИИ.',start:'Начать учиться',explore:'Смотреть экзамены',features:'Возможности',exams:'Экзамены',aitutor:'ИИ-репетитор',findt:'Учителя'}
 };
 
 /* ===== State (kept in memory; reload resets the demo) ===== */
@@ -196,7 +213,7 @@ function landing() {
  const tick = a => `<ul class="list">${a.map(x => `<li>${icon('check')}<span>${x}</span></li>`).join('')}</ul>`;
  return `
 <header class="nav"><div class="wrap"><button data-act="scroll" data-v="top" style="background:none;border:0" aria-label="Home">${logo()}</button>
-<nav class="links"><button data-act="scroll" data-v="features">${t('features')}</button><button data-act="scroll" data-v="exam">${t('exams')}</button><button data-act="scroll" data-v="ai">${t('aitutor')}</button><button data-act="scroll" data-v="teach">${t('findt')}</button></nav>
+<nav class="links"><button data-act="scroll" data-v="features">${t('features')}</button><button data-act="scroll" data-v="exam">${t('exams')}</button><button data-act="scroll" data-v="ai">${t('aitutor')}</button><button data-act="scroll" data-v="teach">${t('findt')}</button><button data-act="scroll" data-v="founder">${ABOUT[S.lang].title}</button></nav>
 ${langSel()}<button class="btn ghost sm hide-m" data-act="auth" data-v="login">${t('login')}</button><button class="btn sm hide-m" data-act="auth" data-v="signup">${t('signup')}</button>
 <button class="burger" data-act="navmenu" aria-label="Menu">${icon('menu')}</button></div></header>
 <section class="hero" id="top"><div class="wrap"><div><h1>${t('h1')}</h1><p>${t('sub')}</p>
@@ -222,17 +239,19 @@ ${langSel()}<button class="btn ghost sm hide-m" data-act="auth" data-v="login">$
 
 <section class="sec white"><div class="wrap"><h2>What learners might say</h2><p class="lead">These are sample testimonials written to show the layout. They are not real reviews.</p><div class="grid g3">${[['Seeing one score per skill showed me that Speaking needed the most work.','Exam candidate'],['The daily plan is short enough to finish after classes.','University student'],['I could send my students straight to the exam part we studied.','English teacher']].map(q => `<figure class="card"><span class="tag n">Sample testimonial</span><p style="margin:14px 0">“${q[0]}”</p><figcaption class="muted small">${q[1]} (fictional)</figcaption></figure>`).join('')}</div></div></section>
 
+<section class="sec white" id="founder"><div class="wrap"><h2 style="margin-bottom:24px">${ABOUT[S.lang].title}</h2>${aboutCard()}</div></section>
+
 <section class="sec"><div class="wrap"><div class="band"><h2>Know your level. Plan your next one.</h2><p>Explore the dashboard, try a timed reading set and tell us what you would change.</p><div class="row" style="justify-content:center"><a class="btn" href="#dashboard">${t('start')}</a><a class="btn light" href="#mocks">Take a sample mock</a></div></div></div></section>
 
 <footer><div class="wrap"><div class="grid g4"><div>${logo()}<p style="margin-top:12px">English learning and exam preparation, starting in Uzbekistan.</p></div>
 <div><h3>Learn</h3><button data-act="go" data-v="courses">Courses</button><button data-act="go" data-v="practice">Practice</button><button data-act="go" data-v="tutor">AI Tutor</button></div>
 <div><h3>Exams</h3><button data-act="go" data-v="cefr">Multilevel preparation</button><button data-act="go" data-v="mocks">Mock exams</button><button data-act="soon">IELTS and SAT (planned)</button></div>
-<div><h3>Teachers</h3><button data-act="go" data-v="teachers">Find a teacher</button><button data-act="soon">Teach with us (planned)</button></div></div>
+<div><h3>Teachers</h3><button data-act="go" data-v="teachers">Find a teacher</button><button data-act="soon">Teach with us (planned)</button><button data-act="go" data-v="about">About the founder</button></div></div>
 <p class="small" style="margin-top:32px">© 2026 ${BRAND}. Demonstration prototype. Not affiliated with any examination agency.</p></div></footer>`;
 }
 const langSel = () => `<select class="lang" data-change="lang" aria-label="Language">${[['en','English'],['uz','O‘zbekcha'],['ru','Русский']].map(([v,l]) => `<option value="${v}" ${S.lang==v?'selected':''}>${l}</option>`).join('')}</select>`;
 /* ===== App shell ===== */
-const NAV = [['dashboard','home'],['courses','book'],['cefr','target'],['tutor','spark'],['practice','pen'],['mocks','exam'],['teachers','users'],['progress','chart'],['settings','gear']];
+const NAV = [['dashboard','home'],['courses','book'],['cefr','target'],['tutor','spark'],['practice','pen'],['mocks','exam'],['teachers','users'],['progress','chart'],['settings','gear'],['about','user']];
 function shell(content) {
  const r = S.route, on = k => (r==k || (k=='practice' && ['writing','speaking'].includes(r)) || (k=='mocks' && r=='exam')) ? 'on' : '';
  return `<div class="app ${S.mini?'mini':''}" id="app"><div class="scrim" data-act="drawer"></div>
@@ -296,6 +315,8 @@ pages.practice = () => head('Practice','Pick one skill. Ten focused minutes coun
 /* ===== Progress and settings ===== */
 pages.progress = () => head('My progress','Sample history for the last two months.') + `<div class="stack"><div class="card"><h3>Full and part mock scores</h3><div class="chart">${[...S.attempts].reverse().filter(a => typeof a[2]=='number').map(a => `<button data-act="say" data-v="${a[0]}: ${a[2]} of 75" aria-pressed="true"><b>${a[2]}</b><i style="height:${a[2]}%"></i>${a[0].slice(0,6)}</button>`).join('')}</div></div>${analytics()}</div>`;
 pages.settings = () => head('Settings','Changes last until you reload the page.') + `<form class="card stack" data-form="settings" style="max-width:520px"><label class="field">Display name<input type="text" name="name" value="${esc(S.name)}" maxlength="30" required></label><label class="field">Interface language${langSel()}</label><p class="small muted">The language switch is a preview: it translates the navigation and the homepage headline.</p><label class="row"><input type="checkbox" checked data-change="remind"> Daily study reminder (visual only)</label><button class="btn">Save changes</button></form>`;
+pages.about = () => head(ABOUT[S.lang].title, BRAND) + aboutCard();
+
 /* ===== AI tutor (scripted demo) ===== */
 const PROMPTS = ['Explain the difference between Present Perfect and Past Simple.','Give me a C1-level vocabulary exercise.','Evaluate my essay.','Help me improve my speaking fluency.','Correct this: She go to school yesterday.','What should I study next?'];
 const REPLIES = [
