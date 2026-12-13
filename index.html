@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0C1B4D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="LINGUA AI">
+<title>LINGUA AI: English learning and exam preparation (prototype)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Design tokens ===== */
+:root{--navy:#0C1B4D;--blue:#2F5BFF;--blue-d:#2147D9;--violet:#7A5CF0;--green:#12805A;--amber:#B86A00;
+--bg:#F5F7FC;--white:#fff;--line:#E3E8F4;--text:#1B2443;--muted:#5C6685;--soft:#EEF2FF;--greensoft:#E5F5EE;--violetsoft:#F1EDFF;
+--r:16px;--shadow:0 6px 24px -14px rgba(12,27,77,.28);
+--display:'Bricolage Grotesque','Onest',system-ui,sans-serif;--body:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);color:var(--text);background:var(--bg);line-height:1.55;font-size:15px;-webkit-font-smoothing:antialiased}
+html:lang(ru) body{--display:'Onest',system-ui,sans-serif}
+h1,h2,h3{font-family:var(--display);color:var(--navy);line-height:1.15;letter-spacing:-.015em}
+h1{font-size:clamp(28px,4vw,38px)}h2{font-size:clamp(24px,3.4vw,34px)}h3{font-size:18px}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hidden{display:none!important}.muted{color:var(--muted)}.small{font-size:13px}
+/* ===== Components ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:11px;border:1px solid transparent;font-weight:600;background:var(--blue);color:#fff;transition:background .15s}
+.btn:hover{background:var(--blue-d)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:var(--white);color:var(--navy);border-color:var(--line)}.btn.ghost:hover{border-color:var(--blue)}
+.btn.navy{background:var(--navy)}.btn.light{background:#fff;color:var(--navy)}.btn.sm{padding:7px 12px;font-size:13px;border-radius:9px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.card.click{cursor:pointer;transition:border-color .15s,transform .15s}.card.click:hover{border-color:var(--blue);transform:translateY(-2px)}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--soft);color:var(--blue-d)}
+.tag.g{background:var(--greensoft);color:var(--green)}.tag.v{background:var(--violetsoft);color:#5636C9}.tag.n{background:#FFF3E0;color:var(--amber)}
+.ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--blue)}
+.ico.v{background:var(--violetsoft);color:var(--violet)}.ico.g{background:var(--greensoft);color:var(--green)}.ico.n{background:var(--navy);color:#fff}
+.bar{height:8px;border-radius:9px;background:#E8ECF7;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);border-radius:9px;transition:width .5s}.bar.g i{background:var(--green)}.bar.v i{background:var(--violet)}
+.field{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--navy)}
+input[type=text],input[type=email],input[type=password],input[type=search],select,textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-weight:400}
+textarea{resize:vertical;line-height:1.7}
+.tabs{display:flex;gap:4px;background:#E9EDF8;padding:4px;border-radius:12px;overflow-x:auto;max-width:100%;width:max-content}
+.tabs button{border:0;background:none;padding:8px 14px;border-radius:9px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tabs button[aria-selected=true]{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(12,27,77,.12)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500;font-size:13px}.scroll{overflow-x:auto}
+.note{background:var(--violetsoft);border-radius:12px;padding:10px 14px;font-size:13px;color:#3F2A96}
+/* Signature: the 0-75 Multilevel scale */
+.scale{position:relative;padding-top:30px}
+.scale .track{display:flex;height:14px;border-radius:9px;overflow:hidden}
+.scale .track span:nth-child(1){flex:38;background:#DDE3F3}.scale .track span:nth-child(2){flex:13;background:#B9C8FF}.scale .track span:nth-child(3){flex:14;background:#6E8BFF}.scale .track span:nth-child(4){flex:10;background:var(--violet)}
+.scale .pin{position:absolute;top:0;transform:translateX(-50%);background:var(--navy);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:7px;white-space:nowrap}
+.scale .pin::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:24px;background:var(--navy)}
+.scale .lab{display:flex;font-size:11px;color:var(--muted);margin-top:6px}.scale .lab span:nth-child(1){flex:38}.scale .lab span:nth-child(2){flex:13}.scale .lab span:nth-child(3){flex:14}.scale .lab span:nth-child(4){flex:10}
+/* ===== Landing ===== */
+.wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+.nav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:22px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:19px;color:var(--navy);white-space:nowrap}
+.logo svg{width:34px;height:34px}
+.links{display:flex;gap:20px;font-weight:500;margin-right:auto;margin-left:12px}.links button{background:none;border:0;color:var(--muted)}.links button:hover{color:var(--blue)}
+select.lang{width:auto;padding:7px 8px;font-size:13px}
+.burger{display:none;background:none;border:1px solid var(--line);border-radius:10px;padding:8px;margin-left:auto}
+.hero{background:radial-gradient(900px 420px at 85% 10%,#E7E0FF,transparent 65%),radial-gradient(800px 420px at 0 0,#DDE7FF,transparent 60%),#fff;padding:68px 0 76px}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.02fr;gap:46px;align-items:center}
+.hero h1{font-size:clamp(38px,5.6vw,66px);line-height:1.04}
+.hero p{font-size:18px;color:var(--muted);margin:20px 0 28px;max-width:520px}
+.preview{background:var(--navy);border-radius:24px;padding:14px;box-shadow:0 36px 60px -30px rgba(12,27,77,.55)}
+.preview .inner{background:var(--bg);border-radius:14px;padding:16px;display:grid;gap:12px}
+.preview .card{padding:14px;box-shadow:none}
+.sec{padding:76px 0}.sec.white{background:#fff}.sec>.wrap>p.lead{color:var(--muted);max-width:640px;margin:12px 0 32px;font-size:17px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.list{list-style:none;display:grid;gap:10px;margin:20px 0 26px}.list li{display:flex;gap:10px;align-items:flex-start}.list svg{color:var(--green);margin-top:2px}
+.feature h3{margin:14px 0 6px}
+.band{background:var(--navy);color:#fff;border-radius:26px;padding:56px 36px;text-align:center}.band h2{color:#fff}.band p{color:#C5CDEA;margin:12px auto 26px;max-width:520px}
+footer{background:#08123A;color:#AAB4D9;padding:48px 0 26px;font-size:14px}footer .logo{color:#fff}footer h3{color:#fff;font-size:15px;margin-bottom:10px}footer button{display:block;background:none;border:0;padding:3px 0;color:inherit}footer button:hover{color:#fff}
+/* ===== App shell ===== */
+.app{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100vh;transition:grid-template-columns .2s}
+.app.mini{grid-template-columns:76px minmax(0,1fr)}.app.mini .side .t,.app.mini .sub,.app.mini .side .upsell{display:none}
+.side{background:var(--navy);color:#C5CDEA;padding:18px 12px;display:flex;flex-direction:column;gap:3px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.side .logo{color:#fff;padding:0 8px 16px}
+.side a,.side .more{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;font-weight:500;background:none;border:0;color:inherit;width:100%;text-align:left}
+.side a:hover,.side .more:hover{background:rgba(255,255,255,.08);color:#fff}.side a.on{background:var(--blue);color:#fff}
+.sub{padding-left:32px}.sub a{font-size:14px;padding:7px 12px}
+.side .upsell{margin-top:auto;background:rgba(255,255,255,.07);border-radius:12px;padding:12px;font-size:12px}
+.top{display:flex;align-items:center;gap:12px;padding:12px 26px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top .search{max-width:320px;margin-right:auto;position:relative;flex:1}
+.results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;z-index:40}.results a{display:block;padding:8px 10px;border-radius:8px}.results a:hover{background:var(--soft)}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;display:grid;place-items:center;font-weight:700;border:0;flex:none}
+.drop{position:relative}.menu{position:absolute;right:0;top:44px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:170px;padding:6px;z-index:40}.menu a{display:block;padding:8px 10px;border-radius:8px}.menu a:hover{background:var(--soft)}
+main{padding:26px;max-width:1180px;width:100%;margin:0 auto}
+.head{display:flex;justify-content:space-between;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:20px}.head p{color:var(--muted);margin-top:6px}
+.stack{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-content:start}
+.stat b{display:block;font-family:var(--display);font-size:28px;color:var(--navy);line-height:1.2}
+.chart{display:flex;align-items:flex-end;gap:10px;height:150px;margin-top:14px}.chart button{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;background:none;border:0;font-size:12px;color:var(--muted)}.chart i{width:100%;max-width:34px;background:#C3D0FF;border-radius:7px 7px 3px 3px;min-height:4px}.chart button[aria-pressed=true] i{background:var(--blue)}
+.task{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.task input{width:19px;height:19px;accent-color:var(--green);flex:none}.task:has(input:checked) b{text-decoration:line-through;color:var(--muted)}.task a{margin-left:auto}
+.ring{--p:0;width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--green) calc(var(--p)*1%),#E8ECF7 0);display:grid;place-items:center;flex:none}.ring span{width:72px;height:72px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:700;color:var(--navy);font-size:18px}
+/* Chat */
+.chat{display:flex;flex-direction:column;height:calc(100vh - 210px);min-height:430px;padding:0;overflow:hidden}
+.msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.m{max-width:82%;padding:12px 15px;border-radius:15px}.m.ai{background:#F1F4FC;border-bottom-left-radius:4px;align-self:flex-start}.m.me{background:var(--blue);color:#fff;border-bottom-right-radius:4px;align-self:flex-end;white-space:pre-wrap}
+.m ul{padding-left:18px;margin:6px 0}.m p+p{margin-top:8px}.m .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;border-top:1px solid var(--line)}.chips button{white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-size:13px}.chips button:hover{border-color:var(--violet)}
+.composer{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+/* Speaking / exam */
+.rec{width:96px;height:96px;border-radius:50%;border:8px solid var(--soft);background:var(--blue);color:#fff;display:grid;place-items:center}.rec svg.i{width:34px;height:34px}
+.rec.on{background:#D92D4B;border-color:#FDE3E8;animation:pulse 1.4s infinite}@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(217,45,75,.14)}}
+.timer{font-family:var(--display);font-size:34px;font-variant-numeric:tabular-nums;color:var(--navy)}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px}.opt.sel{border-color:var(--blue);background:var(--soft)}.opt.ok{border-color:var(--green);background:var(--greensoft)}.opt.bad{border-color:#D92D4B;background:#FDECEF}
+.qnav{display:flex;flex-wrap:wrap;gap:6px}.qnav button{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:#fff}.qnav button.done{background:var(--navy);color:#fff}.qnav button.cur{outline:2px solid var(--blue);outline-offset:1px}.qnav button.flag{border:2px solid var(--amber)}
+.photo{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:var(--soft);color:var(--blue);flex:none}.photo svg.i{width:30px;height:30px}
+.modal{position:fixed;inset:0;background:rgba(8,18,58,.55);z-index:60;display:grid;place-items:center;padding:18px}.modal>div{background:#fff;border-radius:20px;padding:26px;width:min(480px,100%);max-height:90vh;overflow-y:auto}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 18px;border-radius:12px;z-index:80;font-size:14px;width:max-content;max-width:92vw}
+.tabbar{display:none}.scrim{display:none}
+/* ===== Responsive ===== */
+@media(max-width:1060px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.g21,.hero .wrap,.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){
+.links,.nav .hide-m{display:none}.burger{display:block}
+.nav.open .links{display:flex;flex-direction:column;align-items:flex-start;position:absolute;top:68px;left:0;right:0;background:#fff;padding:16px 22px;margin:0;border-bottom:1px solid var(--line)}
+.app,.app.mini{grid-template-columns:minmax(0,1fr)}
+.side{position:fixed;left:0;top:0;bottom:0;height:auto;width:260px;z-index:50;transform:translateX(-101%);transition:transform .2s;visibility:hidden}
+.app.open .side{transform:none;visibility:visible}.app.open .scrim{display:block;position:fixed;inset:0;background:rgba(8,18,58,.5);z-index:45}
+.app.mini .side .t{display:inline}.app.mini .sub:not(.hidden){display:block}
+.top{padding:10px 14px;gap:8px}.top .burger{margin:0}
+main{padding:18px 14px 96px}
+.tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:35;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);font-weight:600}.tabbar a.on{color:var(--blue)}
+.chat{height:calc(100vh - 250px)}}
+@media(max-width:600px){.g2,.g3{grid-template-columns:minmax(0,1fr)}.hero{padding:40px 0 48px}.sec{padding:52px 0}.card{padding:16px}.m{max-width:94%}}
+@media(max-width:380px){.wrap{padding:0 14px}.nav .wrap{gap:8px}.nav .logo .t{font-size:16px}.hero h1{font-size:32px}.preview .grid.g2{grid-template-columns:minmax(0,1fr)}.scale .lab{font-size:10px}}
+.hero .wrap>*,.split>*{min-width:0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="layer"></div>
+<script>
+/* ===== Config: rename the product here ===== */
+const BRAND = 'LINGUA AI';
+
+/* ===== Helpers ===== */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P = {
+ home:'M3 11 12 4l9 7M5 10v10h14V10', book:'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5', target:'M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l8-8',
+ spark:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z', pen:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4', exam:'M7 3h10v3H7zM7 5H5v16h14V5h-2M9 12h6M9 16h6',
+ users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 7M18 15c3 1 4 3 4 6', chart:'M4 4v16h16M8 16v-4M12 16V8M16 16v-6',
+ gear:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
+ head:'M4 15v-3a8 8 0 0 1 16 0v3M4 14h4v6H4zM16 14h4v6h-4z', mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3',
+ check:'M4 12l5 5L20 6', menu:'M4 7h16M4 12h16M4 17h16', fire:'M12 3c1 5 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-6 2 1 3 2 3 4 2-2 2-6 1-9z',
+ clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2', user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6', down:'M6 9l6 6 6-6', stop:'M7 7h10v10H7z', play:'M8 5l11 7-11 7z'
+};
+const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const logo = () => `<span class="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#2F5BFF"/><path d="M8 27v-6h6v-6h6V9h8" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="18" r="2.6" fill="#C9BBFF"/></svg><span class="t">${BRAND}</span></span>`;
+const level = s => s >= 65 ? 'C1' : s >= 51 ? 'B2' : s >= 38 ? 'B1' : 'Below B1';
+const scale = (score, label) => `<div class="scale" role="img" aria-label="Estimated ${score} of 75, ${level(score)}"><div class="pin" style="left:${Math.min(94, Math.max(6, score / 75 * 100))}%">${label || score + ' / 75'}</div><div class="track"><span></span><span></span><span></span><span></span></div><div class="lab"><span>Below B1</span><span>B1</span><span>B2</span><span>C1</span></div></div>`;
+const bar = (p, c = '') => `<div class="bar ${c}"><i style="width:${p}%"></i></div>`;
+const tabs = (items, cur, act) => `<div class="tabs" role="tablist">${items.map(([k, v]) => `<button role="tab" aria-selected="${k == cur}" data-act="${act}" data-v="${k}">${v}</button>`).join('')}</div>`;
+const head = (title, sub, extra = '') => `<div class="head"><div><h1>${title}</h1><p>${sub}</p></div>${extra}</div>`;
+let toastT;
+function toast(msg) { $$('.toast').forEach(t => t.remove()); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = msg; document.body.append(d); clearTimeout(toastT); toastT = setTimeout(() => d.remove(), 2800); }
+
+/* ===== Language preview (navigation and headline) ===== */
+const T = {
+ en:{dashboard:'Dashboard',courses:'My Courses',cefr:'CEFR Preparation',tutor:'AI Tutor',practice:'Practice',mocks:'Mock Exams',teachers:'Find a Teacher',progress:'My Progress',settings:'Settings',login:'Log in',signup:'Sign up',h1:'Your English Journey. Smarter with AI.',sub:'Master English, prepare for CEFR and achieve your target score with personalised learning and AI-powered feedback.',start:'Start Learning',explore:'Explore Exams',features:'Features',exams:'Exams',aitutor:'AI Tutor',findt:'Teachers'},
+ uz:{dashboard:'Boshqaruv paneli',courses:'Kurslarim',cefr:'CEFR tayyorgarligi',tutor:'AI repetitor',practice:'Mashqlar',mocks:'Sinov imtihonlari',teachers:'O‘qituvchi topish',progress:'Natijalarim',settings:'Sozlamalar',login:'Kirish',signup:'Ro‘yxatdan o‘tish',h1:'Ingliz tili sari yo‘lingiz. AI bilan yanada aqlli.',sub:'Ingliz tilini o‘rganing, CEFR imtihoniga tayyorlaning va shaxsiy reja hamda AI fikr-mulohazalari bilan maqsadingizga erishing.',start:'O‘qishni boshlash',explore:'Imtihonlarni ko‘rish',features:'Imkoniyatlar',exams:'Imtihonlar',aitutor:'AI repetitor',findt:'O‘qituvchilar'},
+ ru:{dashboard:'Панель',courses:'Мои курсы',cefr:'Подготовка к CEFR',tutor:'ИИ-репетитор',practice:'Практика',mocks:'Пробные экзамены',teachers:'Найти учителя',progress:'Мой прогресс',settings:'Настройки',login:'Войти',signup:'Регистрация',h1:'Ваш путь в английском. Умнее с ИИ.',sub:'Учите английский, готовьтесь к CEFR и достигайте цели с персональным планом и обратной связью от ИИ.',start:'Начать учиться',explore:'Смотреть экзамены',features:'Возможности',exams:'Экзамены',aitutor:'ИИ-репетитор',findt:'Учителя'}
+};
+
+/* ===== State (kept in memory; reload resets the demo) ===== */
+const S = {
+ lang:'en', name:'Student', route:'home', mini:false, sub:false, day:5,
+ tasks:[['Reading Part 3: matching headings','20 min','practice',true],['10 academic collocations','10 min','tutor',false],['Speaking Part 2: one long turn','15 min','speaking',false],['Essay plan: technology and study','15 min','writing',false]],
+ cefrTab:'skills', courseTab:'all', mockType:'full', mockLevel:'Exam level', skillSel:{Listening:true,Reading:true},
+ attempts:[['28 Nov 2026','Full mock',52,'2 h 41 min'],['14 Nov 2026','Full mock',49,'2 h 38 min'],['31 Oct 2026','Reading + Listening',47,'1 h 32 min'],['17 Oct 2026','Full mock',44,'2 h 44 min']],
+ saved:new Set(), f:{q:'',subject:'',region:'',district:'',qual:'',exp:0,mode:'',price:400}
+};
+const t = k => T[S.lang][k] || k;
+const DAYS = [['Mon',35],['Tue',50],['Wed',20],['Thu',65],['Fri',40],['Sat',75],['Sun',15]];
+const SKILLS = [
+ {n:'Listening',ic:'head',c:'',d:'6 parts, 35 questions, from short exchanges to lectures.',ex:48,p:61,s:53,go:'mocks'},
+ {n:'Reading',ic:'book',c:'g',d:'5 parts, 35 questions, rising from B1 to C1.',ex:56,p:72,s:58,go:'exam'},
+ {n:'Writing',ic:'pen',c:'v',d:'Informal and formal messages, then an extended response.',ex:32,p:44,s:47,go:'writing'},
+ {n:'Speaking',ic:'mic',c:'n',d:'Interview, picture tasks, long turn and discussion.',ex:40,p:38,s:50,go:'speaking'}
+];
+const AVG = Math.round(SKILLS.reduce((a, s) => a + s.s, 0) / 4);
+
+/* ===== Landing page ===== */
+function landing() {
+ const feats = [['target','','CEFR and Multilevel prep','Practise each paper in exam format with timing.','cefr'],['spark','v','AI tutor','Ask about grammar, vocabulary or your own sentences.','tutor'],['pen','g','Writing and Speaking feedback','See estimated scores and what to fix next.','writing'],['exam','n','Mock exams','Rehearse exam day and track every attempt.','mocks'],['chart','','Progress analytics','Find your weakest skill and watch it move.','progress'],['users','v','Teacher discovery','Compare teachers by region, format and price.','teachers']];
+ const tick = a => `<ul class="list">${a.map(x => `<li>${icon('check')}<span>${x}</span></li>`).join('')}</ul>`;
+ return `
+<header class="nav"><div class="wrap"><button data-act="scroll" data-v="top" style="background:none;border:0" aria-label="Home">${logo()}</button>
+<nav class="links"><button data-act="scroll" data-v="features">${t('features')}</button><button data-act="scroll" data-v="exam">${t('exams')}</button><button data-act="scroll" data-v="ai">${t('aitutor')}</button><button data-act="scroll" data-v="teach">${t('findt')}</button></nav>
+${langSel()}<button class="btn ghost sm hide-m" data-act="auth" data-v="login">${t('login')}</button><button class="btn sm hide-m" data-act="auth" data-v="signup">${t('signup')}</button>
+<button class="burger" data-act="navmenu" aria-label="Menu">${icon('menu')}</button></div></header>
+<section class="hero" id="top"><div class="wrap"><div><h1>${t('h1')}</h1><p>${t('sub')}</p>
+<div class="row"><a class="btn" href="#dashboard">${t('start')}</a><a class="btn ghost" href="#cefr">${t('explore')}</a><button class="btn ghost hide-m" data-act="auth" data-v="signup">${t('signup')}</button></div>
+<p class="small" style="margin-top:18px">Prototype: all data, scores and profiles are samples.</p></div>
+<a class="preview" href="#dashboard" aria-label="Open the sample dashboard"><div class="inner">
+<div class="card"><div class="row between"><h3>Your estimated score</h3><span class="tag g">+8 since October</span></div>${scale(AVG)}</div>
+<div class="grid g2"><div class="card"><span class="small muted">Study streak</span><h3>12 days</h3><div class="chart" style="height:70px">${DAYS.map(d => `<button tabindex="-1" aria-pressed="${d[0]=='Sat'}"><i style="height:${d[1]}%"></i></button>`).join('')}</div></div>
+<div class="card stack">${SKILLS.map(s => `<div><div class="row between small"><span>${s.n}</span><b>${s.p}%</b></div>${bar(s.p, s.c=='n'?'':s.c)}</div>`).join('')}</div></div></div></a></div></section>
+
+<section class="sec" id="features"><div class="wrap"><h2>One place to learn, practise and get ready</h2><p class="lead">Start with exam preparation today. Courses from A1 to C2, IELTS and SAT can grow on the same foundation.</p>
+<div class="grid g3">${feats.map(f => `<a class="card click feature" href="#${f[4]}"><div class="ico ${f[1]}">${icon(f[0])}</div><h3>${f[2]}</h3><p class="muted">${f[3]}</p></a>`).join('')}</div></div></section>
+
+<section class="sec white" id="exam"><div class="wrap split"><div><h2>Built around the Multilevel exam</h2><p class="muted" style="margin-top:12px">Uzbekistan's Multilevel exam scores four skills out of 75 each. Their average places you at B1, B2 or C1.</p>${tick(['Practice sets ordered by exam part','Timed mock exams','Skill-by-skill estimates, so you know where points are lost'])}<a class="btn" href="#cefr">${t('explore')}</a></div>
+<div class="card"><h3>Where an average score lands</h3>${scale(58, 'Example: 58')}<div class="note" style="margin-top:18px">CEFR describes six levels, A1 to C2. The Multilevel certificate covers only B1, B2 and C1. It does not award A1, A2 or C2.</div></div></div></section>
+
+<section class="sec" id="ai"><div class="wrap split"><div class="card stack"><div class="m me">Is "I have seen him yesterday" correct?</div><div class="m ai">Use <b>I saw him yesterday</b>. A finished time such as "yesterday" takes the Past Simple.</div><div class="m me">Give me one to try.</div><div class="m ai">She ___ (live) in Samarkand since 2020.</div></div>
+<div><h2>An English tutor you can ask at any time</h2><p class="muted" style="margin-top:12px">Get a grammar rule explained, build vocabulary, correct a paragraph or rehearse a speaking answer.</p>${tick(['Short explanations with examples','Suggestions based on your weak skills','This prototype uses scripted sample replies'])}<a class="btn" href="#tutor">Try the demo chat</a></div></div></section>
+
+<section class="sec white"><div class="wrap"><h2>Practise all four skills</h2><p class="lead">Each skill has its own practice room and progress line.</p><div class="grid g4">${SKILLS.map(s => `<a class="card click feature" href="#${s.go}"><div class="ico ${s.c}">${icon(s.ic)}</div><h3>${s.n}</h3><p class="muted">${s.d}</p></a>`).join('')}</div></div></section>
+
+<section class="sec" id="teach"><div class="wrap split"><div><h2>Find a teacher near you, or online</h2><p class="muted" style="margin-top:12px">Search by region and district, compare experience and price, and choose online or face-to-face lessons.</p>${tick(['Filters made for Uzbekistan’s regions','Qualifications shown on every profile'])}<a class="btn" href="#teachers">Browse sample teachers</a></div><div class="stack">${TEACHERS.slice(0,3).map(x => `<a class="card click row" href="#teachers"><span class="photo">${icon('user')}</span><div style="flex:1"><h3>${x.n}</h3><span class="small muted">${x.spec}, ${x.district}</span></div><span class="tag v">Sample</span></a>`).join('')}</div></div></section>
+
+<section class="sec white"><div class="wrap"><h2>What learners might say</h2><p class="lead">These are sample testimonials written to show the layout. They are not real reviews.</p><div class="grid g3">${[['Seeing one score per skill showed me that Speaking needed the most work.','Exam candidate'],['The daily plan is short enough to finish after classes.','University student'],['I could send my students straight to the exam part we studied.','English teacher']].map(q => `<figure class="card"><span class="tag n">Sample testimonial</span><p style="margin:14px 0">“${q[0]}”</p><figcaption class="muted small">${q[1]} (fictional)</figcaption></figure>`).join('')}</div></div></section>
+
+<section class="sec"><div class="wrap"><div class="band"><h2>Know your level. Plan your next one.</h2><p>Explore the dashboard, try a timed reading set and tell us what you would change.</p><div class="row" style="justify-content:center"><a class="btn" href="#dashboard">${t('start')}</a><a class="btn light" href="#mocks">Take a sample mock</a></div></div></div></section>
+
+<footer><div class="wrap"><div class="grid g4"><div>${logo()}<p style="margin-top:12px">English learning and exam preparation, starting in Uzbekistan.</p></div>
+<div><h3>Learn</h3><button data-act="go" data-v="courses">Courses</button><button data-act="go" data-v="practice">Practice</button><button data-act="go" data-v="tutor">AI Tutor</button></div>
+<div><h3>Exams</h3><button data-act="go" data-v="cefr">Multilevel preparation</button><button data-act="go" data-v="mocks">Mock exams</button><button data-act="soon">IELTS and SAT (planned)</button></div>
+<div><h3>Teachers</h3><button data-act="go" data-v="teachers">Find a teacher</button><button data-act="soon">Teach with us (planned)</button></div></div>
+<p class="small" style="margin-top:32px">© 2026 ${BRAND}. Demonstration prototype. Not affiliated with any examination agency.</p></div></footer>`;
+}
+const langSel = () => `<select class="lang" data-change="lang" aria-label="Language">${[['en','English'],['uz','O‘zbekcha'],['ru','Русский']].map(([v,l]) => `<option value="${v}" ${S.lang==v?'selected':''}>${l}</option>`).join('')}</select>`;
+/* ===== App shell ===== */
+const NAV = [['dashboard','home'],['courses','book'],['cefr','target'],['tutor','spark'],['practice','pen'],['mocks','exam'],['teachers','users'],['progress','chart'],['settings','gear']];
+function shell(content) {
+ const r = S.route, on = k => (r==k || (k=='practice' && ['writing','speaking'].includes(r)) || (k=='mocks' && r=='exam')) ? 'on' : '';
+ return `<div class="app ${S.mini?'mini':''}" id="app"><div class="scrim" data-act="drawer"></div>
+<aside class="side"><a href="#home" style="padding:0;background:none">${logo()}</a>
+${NAV.map(([k,i]) => `<a href="#${k}" class="${on(k)}" title="${t(k)}">${icon(i)}<span class="t">${t(k)}</span></a>${k=='practice' ? `<button class="more" data-act="sub" aria-expanded="${S.sub}">${icon('down')}<span class="t">Skill rooms</span></button><div class="sub ${S.sub?'':'hidden'}"><a href="#writing">Writing</a><a href="#speaking">Speaking</a><a href="#exam">Reading set</a></div>` : ''}`).join('')}
+<div class="upsell">Prototype mode. Nothing you type leaves this page.</div></aside>
+<div style="min-width:0"><div class="top"><button class="burger" data-act="drawer" aria-label="Toggle sidebar" style="display:block;margin:0">${icon('menu')}</button>
+<div class="search"><input type="search" placeholder="Search pages and skills" aria-label="Search" data-input="search"><div class="results hidden" id="results"></div></div>
+${langSel()}<div class="drop"><button class="avatar" data-act="usermenu" aria-label="Account menu">${esc(S.name[0]||'S').toUpperCase()}</button><div class="menu hidden" id="umenu"><a href="#progress">${t('progress')}</a><a href="#settings">${t('settings')}</a><a href="#home">Log out</a></div></div></div>
+<main>${content}</main></div>
+<nav class="tabbar">${[['dashboard','home','Home'],['cefr','target','Exams'],['tutor','spark','AI Tutor'],['practice','pen','Practice'],['progress','chart','Progress']].map(([k,i,l]) => `<a href="#${k}" class="${on(k)}">${icon(i)}${l}</a>`).join('')}</nav></div>`;
+}
+
+/* ===== Dashboard ===== */
+const pages = {};
+pages.dashboard = () => {
+ const done = S.tasks.filter(x => x[3]).length, mins = DAYS.reduce((a,d) => a+d[1], 0);
+ return head(`Welcome back, ${esc(S.name)}!`, 'Demonstration data. Your next best step is a Speaking task.', '<a class="btn" href="#mocks">Take a mock exam</a>') + `<div class="stack">
+<div class="grid g4">
+<a class="card click stat" href="#progress"><span class="muted small">Current level (estimate)</span><b>B2</b><span class="small">Average ${AVG} / 75</span></a>
+<a class="card click stat" href="#cefr"><span class="muted small">Target level</span><b>C1</b><span class="small">${65-AVG} points to go</span></a>
+<button class="card click stat" style="text-align:left" data-act="say" data-v="Sample streak: finish one task today to keep it."><span class="muted small">Daily streak</span><b>12 days</b><span class="small">Best: 19 days</span></button>
+<a class="card click stat" href="#progress"><span class="muted small">Total practice time</span><b>46 h 20 min</b><span class="small">${Math.floor(mins/60)} h ${mins%60} min this week</span></a></div>
+<div class="grid g21"><div class="stack">
+<div class="card"><div class="row between"><h3>Continue learning</h3><span class="tag">Reading</span></div><p style="margin:10px 0">Multilevel Reading, Part 4: finding the writer's opinion</p>${bar(65)}<div class="row between" style="margin-top:14px"><span class="small muted">Lesson 7 of 11</span><a class="btn sm" href="#exam">Continue</a></div></div>
+<div class="card"><div class="row between"><h3>Today's study plan</h3><span class="tag g">${done} of ${S.tasks.length} done</span></div>${S.tasks.map((x,i) => `<div class="task"><input type="checkbox" id="k${i}" data-change="task" data-v="${i}" ${x[3]?'checked':''}><label for="k${i}"><b>${x[0]}</b><br><span class="small muted">${x[1]}</span></label><a class="btn ghost sm" href="#${x[2]}">Open</a></div>`).join('')}<div style="margin-top:14px">${bar(done/S.tasks.length*100,'g')}</div></div>
+<div class="card"><div class="row between"><h3>Weekly study activity</h3><span class="small muted" id="dayinfo">${DAYS[S.day][0]}: ${DAYS[S.day][1]} min</span></div><div class="chart">${DAYS.map((d,i) => `<button data-act="day" data-v="${i}" aria-pressed="${i==S.day}" aria-label="${d[0]} ${d[1]} minutes"><i style="height:${d[1]}%"></i>${d[0]}</button>`).join('')}</div></div></div>
+<div class="stack">
+<div class="card row"><div class="ring" style="--p:58"><span>58%</span></div><div><h3>Overall progress</h3><span class="small muted">B2 to C1 study plan</span></div></div>
+<div class="card stack"><h3>AI recommendations</h3><p class="small muted">Sample suggestions</p>${[['mic','Speaking is your lowest practice area. Try a Part 2 long turn.','speaking'],['pen','Your sample essay repeats "very important". Learn four alternatives.','tutor'],['head','Replay one Listening Part 4 and note the distractors.','mocks']].map(x => `<a class="row" href="#${x[2]}" style="flex-wrap:nowrap;align-items:flex-start"><span class="ico v">${icon(x[0])}</span><span>${x[1]}</span></a>`).join('')}</div>
+<div class="card"><h3>Recent exam results</h3><table>${S.attempts.slice(0,3).map(a => `<tr><td>${a[1]}<br><span class="small muted">${a[0]}</span></td><td><b>${a[2]}</b>/75</td><td><span class="tag">${level(a[2])}</span></td></tr>`).join('')}</table><a class="btn ghost sm" href="#mocks" style="margin-top:12px">All attempts</a></div>
+<div class="card"><h3>Upcoming tasks</h3><p style="margin-top:10px"><b>Tomorrow:</b> Writing Task 1.2</p><p><b>Wednesday:</b> Listening set 9</p><p><b>Saturday:</b> Full mock exam</p></div></div></div></div>`;
+};
+
+/* ===== Courses ===== */
+const COURSES = [['A1','Everyday English foundations',0,'Free'],['A2','Past, plans and daily life',0,'Free'],['B1','Confident communication',100,'Free'],['B2','Multilevel skills builder',64,'Free'],['C1','Academic vocabulary and argument',18,'Premium'],['C2','Precision and style',0,'Premium']];
+pages.courses = () => {
+ const list = COURSES.filter(c => S.courseTab=='all' || (S.courseTab=='mine' ? c[2]>0 : c[3].toLowerCase()==S.courseTab));
+ return head('My courses','General English from A1 to C2. CEFR levels here describe courses, not Multilevel certificates.') + `<div class="stack">${tabs([['all','All levels'],['mine','In progress and finished'],['free','Free'],['premium','Premium']],S.courseTab,'courseTab')}<div class="grid g3">${list.map(c => `<div class="card stack"><div class="row between"><span class="ico">${c[0]}</span><span class="tag ${c[3]=='Free'?'g':'v'}">${c[3]}</span></div><h3>${c[1]}</h3>${bar(c[2],'g')}<span class="small muted">${c[2]}% complete</span><button class="btn ghost" data-act="course" data-v="${c[0]}">${c[2]==100?'Review':c[2]?'Continue':'Preview'}</button></div>`).join('')}</div><div class="note">Video courses by professional teachers are planned. Premium items are labels only; there are no payments in this prototype.</div></div>`;
+};
+
+/* ===== CEFR / Multilevel ===== */
+pages.cefr = () => {
+ let body;
+ if (S.cefrTab=='skills') body = `<div class="grid g4">${SKILLS.map(s => `<div class="card stack"><div class="row between"><span class="ico ${s.c}">${icon(s.ic)}</span><span class="tag">${s.ex} exercises</span></div><h3>${s.n}</h3><p class="muted small">${s.d}</p><div><div class="row between small"><span>Progress</span><b>${s.p}%</b></div>${bar(s.p,'g')}</div><a class="btn" href="#${s.go}" ${s.n=='Listening'?'data-pre="listening"':''}>Start practice</a></div>`).join('')}</div>
+<div class="grid g2"><div class="card"><h3>Full mock exam</h3><p class="muted" style="margin:8px 0 14px">All four papers in order, under time limits. Allow about 2 hours 45 minutes.</p><a class="btn navy" href="#mocks">Set up a mock</a></div><div class="card"><h3>Timed practice</h3><p class="muted" style="margin:8px 0 14px">A short sample set with a countdown and answer review.</p><div class="row"><button class="btn ghost" data-act="startExam" data-v="Reading">Reading, 6 min</button><button class="btn ghost" data-act="startExam" data-v="Listening">Listening, 5 min</button></div></div></div>`;
+ else if (S.cefrTab=='analytics') body = analytics();
+ else if (S.cefrTab=='attempts') body = attemptsTable();
+ else body = `<div class="card scroll"><h3>Exam format at a glance</h3><table><tr><th>Paper</th><th>Structure</th><th>Approx. time</th></tr><tr><td>Listening</td><td>6 parts, 35 questions</td><td>35 min + transfer</td></tr><tr><td>Reading</td><td>5 parts, 35 questions</td><td>60 min</td></tr><tr><td>Writing</td><td>Tasks 1.1, 1.2 and Part 2</td><td>60 min</td></tr><tr><td>Speaking</td><td>Parts 1.1, 1.2, 2 and 3</td><td>about 15 min</td></tr></table><p class="small muted" style="margin-top:12px">Compiled from public preparation sources in December 2026. Confirm with the official assessment agency before relying on it.</p></div>`;
+ return head('CEFR / Multilevel preparation','Exam practice for the B1, B2 and C1 national certificate.') + `<div class="stack">
+<div class="card"><div class="row between"><h3>Estimated performance</h3><span class="tag g">${level(AVG)} range</span></div>${scale(AVG)}<p class="small muted" style="margin-top:12px">Practice estimate from sample data, not an official result. Official marking uses its own statistical model and criteria.</p></div>
+<div class="note"><b>CEFR and Multilevel are not the same thing.</b> CEFR is a six-level framework (A1 to C2). Multilevel is Uzbekistan's exam and places candidates at B1, B2 or C1, or below B1.</div>
+${tabs([['skills','Practice'],['analytics','Analytics'],['attempts','Previous attempts'],['format','Exam format']],S.cefrTab,'cefrTab')}${body}</div>`;
+};
+const analytics = () => `<div class="grid g2">${SKILLS.map(s => `<div class="card"><div class="row between"><h3>${s.n}</h3><span class="tag">${s.s}/75, ${level(s.s)}</span></div>${scale(s.s)}<p class="small muted" style="margin-top:10px">${s.s>=AVG?'At or above your average.':'Below your average: a good place to gain points.'}</p></div>`).join('')}</div>`;
+const attemptsTable = () => `<div class="card scroll"><h3>Previous attempts</h3><table><tr><th>Date</th><th>Exam</th><th>Result</th><th>Level</th><th>Time</th></tr>${S.attempts.map(a => `<tr><td>${a[0]}</td><td>${a[1]}</td><td>${typeof a[2]=='number'?a[2]+'/75':a[2]}</td><td>${typeof a[2]=='number'?level(a[2]):'Not estimated'}</td><td>${a[3]}</td></tr>`).join('')}</table></div>`;
+
+/* ===== Practice hub ===== */
+pages.practice = () => head('Practice','Pick one skill. Ten focused minutes count.') + `<div class="grid g2">${SKILLS.map(s => `<a class="card click row" style="flex-wrap:nowrap" href="#${s.go}" ${s.n=='Listening'?'data-pre="listening"':''}><span class="ico ${s.c}">${icon(s.ic)}</span><div><h3>${s.n}</h3><span class="muted small">${s.d}</span></div></a>`).join('')}</div>`;
+
+/* ===== Progress and settings ===== */
+pages.progress = () => head('My progress','Sample history for the last two months.') + `<div class="stack"><div class="card"><h3>Full and part mock scores</h3><div class="chart">${[...S.attempts].reverse().filter(a => typeof a[2]=='number').map(a => `<button data-act="say" data-v="${a[0]}: ${a[2]} of 75" aria-pressed="true"><b>${a[2]}</b><i style="height:${a[2]}%"></i>${a[0].slice(0,6)}</button>`).join('')}</div></div>${analytics()}</div>`;
+pages.settings = () => head('Settings','Changes last until you reload the page.') + `<form class="card stack" data-form="settings" style="max-width:520px"><label class="field">Display name<input type="text" name="name" value="${esc(S.name)}" maxlength="30" required></label><label class="field">Interface language${langSel()}</label><p class="small muted">The language switch is a preview: it translates the navigation and the homepage headline.</p><label class="row"><input type="checkbox" checked data-change="remind"> Daily study reminder (visual only)</label><button class="btn">Save changes</button></form>`;
+/* ===== AI tutor (scripted demo) ===== */
+const PROMPTS = ['Explain the difference between Present Perfect and Past Simple.','Give me a C1-level vocabulary exercise.','Evaluate my essay.','Help me improve my speaking fluency.','Correct this: She go to school yesterday.','What should I study next?'];
+const REPLIES = [
+ [/present perfect|past simple/i, `<p><b>Past Simple</b>: a finished action at a finished time.</p><p><i>I visited Bukhara last year.</i></p><p><b>Present Perfect</b>: a past action linked to now, with no finished time.</p><p><i>I have visited Bukhara twice.</i></p><p>Try it: "I ___ this film last night."</p><div class="opts"><button class="btn ghost sm" data-act="quiz" data-v="1">saw</button><button class="btn ghost sm" data-act="quiz" data-v="0">have seen</button></div>`],
+ [/vocab|c1/i, `<p><b>C1 exercise.</b> Choose the best word:</p><p>"The new policy had a ___ effect on rural schools."</p><div class="opts"><button class="btn ghost sm" data-act="quiz" data-v="1">profound</button><button class="btn ghost sm" data-act="quiz" data-v="0">deep-going</button><button class="btn ghost sm" data-act="quiz" data-v="0">heavy</button></div>`],
+ [/essay|writing/i, `<p>I can show you how essay feedback works: task achievement, coherence, vocabulary and grammar, with an estimated score.</p><p><a class="btn sm" href="#writing">Open Writing analysis</a></p>`],
+ [/fluen|speak|pronunc/i, `<p>Three habits that help:</p><ul><li>Answer, give a reason, then an example.</li><li>Use fillers such as "Let me think about that".</li><li>Record the same answer twice and compare.</li></ul><p>Warm-up: <b>What do you like about your hometown?</b></p><p><a class="btn sm" href="#speaking">Open Speaking practice</a></p>`],
+ [/correct|she go/i, `<p>✔ <b>She went to school yesterday.</b></p><p>"Yesterday" is a finished time, so "go" becomes the Past Simple "went".</p>`],
+ [/study|next|recommend|plan/i, `<p>From the sample profile, do this today:</p><ul><li>15 minutes of Speaking Part 2</li><li>10 collocations about education</li><li>One Listening Part 4 recording</li></ul>`]
+];
+const chatLog = [['ai','Hello! I am the demo tutor. My replies are prepared samples, not live AI. Choose a question below.'],['me','Can you explain "despite" and "although"?'],['ai','<p><b>Despite</b> is followed by a noun or -ing form: <i>despite the rain</i>.</p><p><b>Although</b> is followed by a clause: <i>although it rained</i>.</p>']];
+const bubbles = () => chatLog.map(([who,m]) => `<div class="m ${who}">${who=='me'?esc(m):m}</div>`).join('');
+pages.tutor = () => head('AI Tutor','Grammar, vocabulary, writing correction and speaking practice.','<span class="tag v">Demo: scripted replies</span>') + `<div class="grid g21"><div class="card chat"><div class="msgs" id="msgs" aria-live="polite">${bubbles()}</div><div class="chips">${PROMPTS.map(p => `<button data-act="ask" data-v="${esc(p)}">${p}</button>`).join('')}</div><form class="composer" data-form="chat"><input type="text" name="q" placeholder="Ask about English" aria-label="Message" autocomplete="off"><button class="btn">Send</button></form></div>
+<div class="stack"><div class="card"><h3>Recommended for you</h3><ul class="list"><li>${icon('target')}<span>Linking words for essays</span></li><li>${icon('mic')}<span>Long-turn structure</span></li><li>${icon('book')}<span>Inference questions</span></li></ul></div><div class="card"><h3>Practise by topic</h3><div class="stack" style="margin-top:12px">${[['Grammar','Explain the difference between Present Perfect and Past Simple.'],['Vocabulary','Give me a C1-level vocabulary exercise.'],['Writing correction','Correct this: She go to school yesterday.'],['Speaking','Help me improve my speaking fluency.']].map(x => `<button class="btn ghost" data-act="ask" data-v="${x[1]}">${x[0]}</button>`).join('')}</div></div></div></div>`;
+function ask(q) {
+ chatLog.push(['me',q]);
+ const hit = REPLIES.find(r => r[0].test(q));
+ chatLog.push(['ai', hit ? hit[1] : '<p>This prototype only has prepared answers, so I cannot answer that yet. Try one of the suggested questions.</p>']);
+ drawChat();
+}
+function drawChat() { const m = $('#msgs'); if (m) { m.innerHTML = bubbles(); m.scrollTop = m.scrollHeight; } }
+
+/* ===== Writing analysis ===== */
+const SAMPLE = `Nowadays, many students use technology to study. Some people believe that it makes learning better, while others think it is a distraction. In my opinion, technology is very useful if students use it carefully.
+
+On the one hand, the internet gives students access to very important information. For example, a student in a small town can watch lessons from experienced teachers and practise English every day. This was much more difficult in the past.
+
+On the other hand, phones can distract learners. Many students starts to study, but after a few minutes they check social media. As a result, they spend a lot of time and learn very little.
+
+To sum up, I believe technology has more advantages than disadvantages. Schools and parents should teach young people how to manage their time, so that devices become a tool for learning and not a problem.`;
+let essay = SAMPLE, result = '';
+const words = s => (s.match(/[A-Za-z0-9’'-]+/g)||[]).length;
+pages.writing = () => head('Writing analysis','Part 2: extended response. Aim for 180 to 200 words.','<span class="tag n">Estimated feedback, not an official result</span>') + `<div class="grid g2"><div class="stack"><div class="card"><h3>Task</h3><p style="margin-top:8px">Some people think technology improves students' learning. Others believe it distracts them. Discuss both views and give your opinion.</p></div><div class="card"><label class="field">Your essay<textarea id="essay" rows="16" data-input="essay">${esc(essay)}</textarea></label><div class="row between" style="margin-top:12px"><span class="small" id="wc">${words(essay)} words</span><div class="row"><button class="btn ghost sm" data-act="essay" data-v="sample">Load sample</button><button class="btn ghost sm" data-act="essay" data-v="clear">Clear</button></div></div><button class="btn" style="width:100%;margin-top:12px" data-act="analyse">Submit for AI Analysis</button></div></div><div class="stack" id="analysis">${result || `<div class="card"><h3>Estimated score</h3><p class="muted" style="margin-top:8px">Submit the sample essay to see an example of scoring and feedback.</p></div>`}</div></div>`;
+function analyse() {
+ const n = words(essay);
+ if (n < 20) return toast('Write at least 20 words first.');
+ if (essay.trim() === SAMPLE.trim()) {
+  const crit = [['Task achievement',55,'Both views and a clear opinion are present.','Develop the second view with a concrete example.'],['Coherence and cohesion',56,'Clear paragraphs and useful linking phrases.','Vary "On the one hand / On the other hand" style openings.'],['Vocabulary',49,'Accurate everyday words.','Replace repeated "very important" with "valuable" or "essential".'],['Grammar',50,'Mostly correct sentences with some complex forms.','"Many students starts" should be "Many students start".']];
+  const avg = Math.round(crit.reduce((a,c) => a+c[1],0)/4);
+  result = `<div class="card"><div class="row between"><h3>Estimated score</h3><span class="tag g">${level(avg)} range</span></div>${scale(avg)}<p class="small muted" style="margin-top:10px">Prepared sample analysis. Not an official examination result.</p></div>${crit.map(c => `<div class="card"><div class="row between"><h3>${c[0]}</h3><b>${c[1]}/75</b></div>${bar(c[1]/75*100,'v')}<p style="margin-top:10px">${c[2]}</p><p class="small"><b>Improve:</b> ${c[3]}</p></div>`).join('')}<div class="card"><h3>Next steps</h3><ul class="list"><li>${icon('check')}<span>Check subject and verb agreement.</span></li><li>${icon('check')}<span>Add about ${Math.max(0,180-n)} words to reach the target length.</span></li><li>${icon('check')}<span>Rewrite paragraph three with an example.</span></li></ul></div>`;
+ } else {
+  const paras = essay.trim().split(/\n\s*\n/).length, sents = (essay.match(/[.!?]+/g)||[]).length || 1;
+  const links = ['however','moreover','for example','on the other hand','as a result','in conclusion','to sum up','although'].filter(w => essay.toLowerCase().includes(w));
+  result = `<div class="note">AI scoring is not connected in this prototype, so your own text gets no score. These are simple automatic counts.</div><div class="card"><h3>Basic checks</h3><table><tr><td>Words</td><td><b>${n}</b> ${n<180?'(below 180)':n>200?'(above 200)':'(in range)'}</td></tr><tr><td>Paragraphs</td><td><b>${paras}</b></td></tr><tr><td>Average sentence length</td><td><b>${Math.round(n/sents)}</b> words</td></tr><tr><td>Linking phrases found</td><td>${links.join(', ')||'none'}</td></tr></table></div>`;
+ }
+ $('#analysis').innerHTML = result;
+ $('#analysis').scrollIntoView({block:'nearest'});
+}
+
+/* ===== Speaking ===== */
+const SPEAK = {
+ '1':{prep:0,time:30,q:['What do you like about your hometown?','How do you usually spend your weekends?','Why are you learning English?'],tr:'I like my hometown because it is surrounded by mountains. The air is, um, very fresh, and people know each other well.'},
+ '2':{prep:60,time:120,q:['Describe a teacher who influenced you. Say who they were, what they did and why you remember them.','Describe a skill you would like to learn and explain why.'],tr:'I would like to talk about my school English teacher. She always encouraged us to speak, even when we made mistakes, and that gave me confidence.'},
+ '3':{prep:60,time:120,q:['Should university education be free? Discuss arguments for and against.','Is online learning as effective as classroom learning?'],tr:'There are strong arguments on both sides. On the one hand, free education gives more people a chance. On the other hand, it is expensive for the state.'}
+};
+let sp = {part:'1',i:0,sec:0,on:false,done:false,timer:null};
+const fmt = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+pages.speaking = () => {
+ const d = SPEAK[sp.part];
+ return head('Speaking practice','Choose a part, read the question, then start the timer.','<span class="tag n">Visual recorder: your microphone is not used</span>') + `<div class="stack">${tabs([['1','Part 1: interview'],['2','Part 2: long turn'],['3','Part 3: discussion']],sp.part,'part')}<div class="grid g2"><div class="stack"><div class="card"><span class="tag">Question ${sp.i+1} of ${d.q.length}</span><h3 style="margin:12px 0">${d.q[sp.i]}</h3><p class="small muted">${d.prep?`Think for ${d.prep} seconds, then speak`:'Speak'} for up to ${d.time} seconds (practice timing).</p><button class="btn ghost sm" style="margin-top:12px" data-act="nextq">Next question</button></div>
+<div class="card stack" style="justify-items:center;text-align:center"><div class="timer" id="stime">${fmt(sp.sec)}</div><button class="rec ${sp.on?'on':''}" data-act="rec" aria-label="${sp.on?'Stop':'Start'} practice timer">${icon(sp.on?'stop':'mic')}</button><span class="small muted">${sp.on?'Timer running. Tap to stop.':'Tap to start'}</span></div>
+<div class="card"><h3>Transcript</h3><p class="${sp.done?'':'muted'}" style="margin-top:8px">${sp.done?`<span class="tag n">Sample transcript, not your voice</span><br>${d.tr}`:'A sample transcript appears after you stop the timer.'}</p></div></div>
+<div class="card stack" style="align-content:start"><h3>Feedback</h3>${sp.done?`<p class="small muted">Sample estimate for the sample transcript.</p>${[['Fluency',52],['Vocabulary',49],['Grammar',54],['Pronunciation',51]].map(x => `<div><div class="row between"><span>${x[0]}</span><b>${x[1]}/75</b></div>${bar(x[1]/75*100,'v')}</div>`).join('')}<div class="note">Try: extend each idea with one example, and replace "very fresh" with "crisp" or "clean".</div>`:'<p class="muted">Fluency, vocabulary, grammar and pronunciation indicators appear here.</p>'}</div></div></div>`;
+};
+function stopSpeak() { clearInterval(sp.timer); sp.on = false; }
+function toggleRec() {
+ if (sp.on) { stopSpeak(); sp.done = true; return render(); }
+ sp.on = true; sp.done = false; sp.sec = 0; render();
+ sp.timer = setInterval(() => { sp.sec++; const e = $('#stime'); if (e) e.textContent = fmt(sp.sec); if (sp.sec >= SPEAK[sp.part].time) toggleRec(); }, 1000);
+}
+/* ===== Teachers ===== */
+const REGIONS = {
+ 'Tashkent city':['Yunusabad','Chilanzar','Mirzo Ulugbek','Yakkasaray'],'Tashkent region':['Chirchiq','Zangiata','Qibray'],'Andijan':['Andijan city','Asaka','Shahrixon'],
+ 'Bukhara':['Bukhara city','Gijduvan','Kogon'],'Fergana':['Fergana city','Kokand','Margilan'],'Jizzakh':['Jizzakh city','Zomin'],'Khorezm':['Urgench','Khiva'],
+ 'Namangan':['Namangan city','Chust','Pop'],'Navoiy':['Navoiy city','Karmana'],'Qashqadaryo':['Shahrisabz','Qarshi','Kitob','Yakkabog'],'Samarkand':['Samarkand city','Urgut','Kattakurgan'],
+ 'Sirdaryo':['Guliston','Yangiyer'],'Surxondaryo':['Termez','Denov'],'Karakalpakstan':['Nukus','Turtkul']
+};
+/* Fictional demo profiles. Price: thousand UZS per 60 minutes. */
+const TEACHERS = [
+ ['Demo Teacher Dilnoza','English','Tashkent city','Yunusabad','CELTA',8,['Online','Offline'],180,4.9,'Multilevel Writing and Speaking'],
+ ['Demo Teacher Javohir','English','Qashqadaryo','Shahrisabz','Master’s degree',5,['Offline','Online'],90,4.8,'Multilevel Reading and Listening'],
+ ['Demo Teacher Malika','English','Samarkand','Samarkand city','C1 certificate',3,['Online'],80,4.7,'B1 to B2 foundations'],
+ ['Demo Teacher Sardor','English','Tashkent city','Chilanzar','IELTS 8.0',6,['Online'],220,4.9,'Exam strategy'],
+ ['Demo Teacher Nodira','English','Bukhara','Bukhara city','TESOL',11,['Offline'],130,4.8,'Young learners and grammar'],
+ ['Demo Teacher Aziz','English','Fergana','Kokand','Bachelor’s degree',2,['Offline','Online'],60,4.5,'Speaking confidence'],
+ ['Demo Teacher Kamola','German','Tashkent city','Mirzo Ulugbek','Master’s degree',7,['Online','Offline'],170,4.8,'German for beginners'],
+ ['Demo Teacher Bekzod','English','Andijan','Asaka','CELTA',4,['Online'],100,4.6,'Multilevel full preparation']
+].map(([n,subject,region,district,qual,exp,mode,price,rating,spec],id) => ({id,n,subject,region,district,qual,exp,mode,price,rating,spec}));
+const opts = (list, cur, all) => `<option value="">${all}</option>` + list.map(x => `<option ${x===cur?'selected':''}>${x}</option>`).join('');
+const select = (label,key,list,all) => `<label class="field">${label}<select data-change="filter" data-v="${key}">${opts(list,S.f[key],all)}</select></label>`;
+function filtered() {
+ const f = S.f;
+ return TEACHERS.filter(x => (!f.q || `${x.n} ${x.spec} ${x.region} ${x.district} ${x.subject}`.toLowerCase().includes(f.q.toLowerCase())) && (!f.subject||x.subject==f.subject) && (!f.region||x.region==f.region) && (!f.district||x.district==f.district) && (!f.qual||x.qual==f.qual) && x.exp>=f.exp && (!f.mode||x.mode.includes(f.mode)) && x.price<=f.price);
+}
+function cards() {
+ const l = filtered();
+ return `<p class="muted small">${l.length} sample teacher${l.length==1?'':'s'}</p>` + (l.length ? `<div class="grid g3">${l.map(x => `<article class="card stack"><div class="row" style="flex-wrap:nowrap"><span class="photo" aria-label="Photo placeholder">${icon('user')}</span><div><h3>${x.n}</h3><span class="small muted">${x.district}, ${x.region}</span></div></div><div class="row"><span class="tag">${x.qual}</span><span class="tag v">${x.subject}</span></div><div class="small">${x.spec}<br>${x.exp} years of experience<br>${x.mode.join(' and ')}<br>★ ${x.rating} (sample rating)</div><div class="row between"><b>${x.price},000 UZS / hour</b><button class="btn sm" data-act="profile" data-v="${x.id}">View Profile</button></div></article>`).join('')}</div>` : `<div class="card"><h3>No teachers match these filters</h3><p class="muted" style="margin:8px 0 14px">Raise the price limit or choose another district.</p><button class="btn ghost" data-act="resetF">Reset filters</button></div>`);
+}
+pages.teachers = () => head('Find a teacher','Fictional demo profiles for testing search and filters.') + `<div class="stack"><div class="card stack"><input type="search" placeholder="Search by name, skill or district" aria-label="Search teachers" value="${esc(S.f.q)}" data-input="tsearch"><div class="grid g4">
+${select('Subject or language','subject',['English','German'],'All subjects')}${select('Region','region',Object.keys(REGIONS),'All regions')}${select('District','district',REGIONS[S.f.region]||[],S.f.region?'All districts':'Choose a region first')}${select('Qualification','qual',[...new Set(TEACHERS.map(x=>x.qual))],'Any qualification')}
+<label class="field">Experience<select data-change="filter" data-v="exp">${[[0,'Any'],[3,'3+ years'],[5,'5+ years'],[8,'8+ years']].map(([v,l]) => `<option value="${v}" ${S.f.exp==v?'selected':''}>${l}</option>`).join('')}</select></label>${select('Lessons','mode',['Online','Offline'],'Online or offline')}
+<label class="field">Max price: <span id="pv">${S.f.price},000 UZS</span><input type="range" min="50" max="400" step="10" value="${S.f.price}" data-input="price"></label><button class="btn ghost" style="align-self:end" data-act="resetF">Reset filters</button></div></div><div class="stack" id="tlist">${cards()}</div></div>`;
+
+/* ===== Mock exams ===== */
+const Q = {
+ Reading:{mins:6,text:'When the library in a small town began lending tablets, few expected much change. Within a year, however, evening visits had doubled. Librarians noticed that most newcomers did not come for the devices themselves. They came because someone was there to show them how to use them. The town council, which had planned to buy more tablets, decided instead to pay for two extra hours of staff time each day.',
+  q:[['What happened within a year?',['Evening visits doubled','The library closed earlier','Tablets were withdrawn'],0],['Why did most newcomers come?',['To get a free tablet','To receive help using the devices','To meet council members'],1],['What did the council decide to fund?',['More tablets','A new building','Additional staff hours'],2],['The writer suggests that…',['support mattered more than equipment','technology failed in the town','libraries should stop lending'],0]]},
+ Listening:{mins:5,text:'Attention students. The speaking club will not meet on Tuesday this week because the room is being painted. Instead, we will meet on Thursday at half past four in room twelve. Please bring a photograph of a place you like.',
+  q:[['Why is Tuesday cancelled?',['The teacher is ill','The room is being painted','There is a holiday'],1],['When is the new meeting?',['Thursday at 4:30','Thursday at 5:30','Friday at 4:30'],0],['What should students bring?',['A dictionary','An essay','A photograph'],2]]}
+};
+let ex = null;
+pages.mocks = () => {
+ const sk = Object.keys(S.skillSel).filter(k => S.skillSel[k]);
+ const n = S.mockType=='full' ? ['Listening','Reading'] : sk.filter(k => Q[k]);
+ const count = n.reduce((a,k) => a+Q[k].q.length, 0), mins = n.reduce((a,k) => a+Q[k].mins, 0);
+ return head('Mock examinations','Set up your sitting. This demo contains short sample sets, not full-length papers.') + `<div class="stack"><div class="grid g21"><div class="card stack"><h3>Examination type</h3>${tabs([['full','Full mock demo'],['skill','Selected skills']],S.mockType,'mockType')}
+${S.mockType=='skill'?`<div><b>Skill selection</b><div class="row" style="margin-top:8px">${SKILLS.map(s => `<label class="btn ghost sm"><input type="checkbox" data-change="skill" data-v="${s.n}" ${S.skillSel[s.n]?'checked':''}> ${s.n}</label>`).join('')}</div><p class="small muted" style="margin-top:8px">Writing and Speaking open in their own practice rooms.</p></div>`:''}
+<label class="field">Difficulty level<select data-change="mockLevel">${['Exam level','B1 focus','B2 focus','C1 focus'].map(x => `<option ${x==S.mockLevel?'selected':''}>${x}</option>`).join('')}</select></label><p class="small muted">All difficulty options use the same sample questions in this prototype.</p></div>
+<div class="card stack"><h3>Your sitting</h3><table><tr><td>Duration</td><td><b>${mins} min</b></td></tr><tr><td>Questions</td><td><b>${count}</b></td></tr><tr><td>Level</td><td><b>${S.mockLevel}</b></td></tr></table><button class="btn" data-act="startMock">Start Exam</button>${S.mockType=='skill'?`<div class="row">${S.skillSel.Writing?'<a class="btn ghost sm" href="#writing">Open Writing</a>':''}${S.skillSel.Speaking?'<a class="btn ghost sm" href="#speaking">Open Speaking</a>':''}</div>`:''}</div></div>${attemptsTable()}</div>`;
+};
+function startExam(parts) {
+ stopExam();
+ const qs = parts.flatMap(p => Q[p].q.map(q => ({part:p,q:q[0],o:q[1],a:q[2]})));
+ ex = {parts,qs,ans:{},flags:new Set(),i:0,total:parts.reduce((a,p) => a+Q[p].mins*60,0),done:false};
+ ex.left = ex.total;
+ ex.timer = setInterval(() => { ex.left--; const e = $('#etime'); if (e) e.textContent = fmt(ex.left); if (ex.left <= 0) finishExam(); }, 1000);
+ if (S.route=='exam') render(); else location.hash = 'exam';
+}
+function stopExam() { if (ex) clearInterval(ex.timer); if (window.speechSynthesis) speechSynthesis.cancel(); }
+function finishExam() {
+ stopExam(); ex.done = true; closeModal();
+ ex.score = ex.qs.filter((q,i) => ex.ans[i]===q.a).length;
+ S.attempts.unshift(['13 Dec 2026', ex.parts.join(' + ')+' sample', `${ex.score}/${ex.qs.length} correct`, fmt(ex.total-ex.left)]);
+ if (S.route=='exam') render(); else toast('Time is up. Your sample set was submitted.');
+}
+pages.exam = () => {
+ if (!ex) return head('Sample exam','Nothing is running yet.') + `<div class="card"><p style="margin-bottom:14px">Choose a short timed set to try the exam screen.</p><div class="row"><button class="btn" data-act="startExam" data-v="Reading">Start Reading set</button><button class="btn ghost" data-act="startExam" data-v="Listening">Start Listening set</button></div></div>`;
+ if (ex.done) return head('Your result',`${ex.score} of ${ex.qs.length} correct. A short sample set is too small to estimate a level.`,'<a class="btn" href="#mocks">Back to mock exams</a>') + `<div class="stack">${ex.qs.map((q,i) => `<div class="card"><b>${i+1}. ${q.q}</b>${q.o.map((o,j) => `<div class="opt ${j==q.a?'ok':ex.ans[i]===j?'bad':''}">${o}${j==q.a?' (correct answer)':ex.ans[i]===j?' (your answer)':''}</div>`).join('')}</div>`).join('')}</div>`;
+ const q = ex.qs[ex.i], src = Q[q.part];
+ return `<div class="card row between" style="margin-bottom:16px"><div><h3>${q.part} paper</h3><span class="small muted">Question ${ex.i+1} of ${ex.qs.length}</span></div><div class="timer" id="etime" aria-label="Time left">${fmt(ex.left)}</div><button class="btn navy sm" data-act="askSubmit">Submit exam</button></div><div class="grid g2"><div class="card">${q.part=='Reading'?`<h3>Text</h3><p style="margin-top:10px;line-height:1.85">${src.text}</p>`:`<h3>Recording</h3><p class="muted" style="margin:8px 0 14px">Uses your browser's built-in voice. You can play it twice in the real exam.</p><button class="btn" data-act="speak">${icon('play')} Play recording</button><details style="margin-top:14px"><summary>No sound? Show the script</summary><p style="margin-top:8px">${src.text}</p></details>`}</div>
+<div class="stack"><div class="card"><b>${q.q}</b>${q.o.map((o,j) => `<button class="opt ${ex.ans[ex.i]===j?'sel':''}" data-act="answer" data-v="${j}" aria-pressed="${ex.ans[ex.i]===j}"><b>${'ABC'[j]}</b>${o}</button>`).join('')}<div class="row between" style="margin-top:16px"><button class="btn ghost sm" data-act="qgo" data-v="${ex.i-1}" ${ex.i?'':'disabled'}>Previous</button><button class="btn ghost sm" data-act="flag">${ex.flags.has(ex.i)?'Remove flag':'Flag for review'}</button><button class="btn sm" data-act="qgo" data-v="${ex.i+1}" ${ex.i<ex.qs.length-1?'':'disabled'}>Next</button></div></div><div class="card"><div class="qnav">${ex.qs.map((_,i) => `<button class="${ex.ans[i]!==undefined?'done':''} ${i==ex.i?'cur':''} ${ex.flags.has(i)?'flag':''}" data-act="qgo" data-v="${i}" aria-label="Question ${i+1}">${i+1}</button>`).join('')}</div></div></div></div>`;
+};
+
+/* ===== Modals ===== */
+function modal(html) { $('#layer').innerHTML = `<div class="modal" data-act="backdrop"><div role="dialog" aria-modal="true">${html}</div></div>`; const f = $('#layer input, #layer button'); if (f) f.focus(); }
+function closeModal() { $('#layer').innerHTML = ''; }
+function authModal(kind) {
+ const up = kind=='signup';
+ modal(`<h2>${up?t('signup'):t('login')}</h2><p class="note" style="margin:12px 0">Demo only. No account is created and nothing is stored or sent. Do not enter a real password.</p><form class="stack" data-form="auth">${up?'<label class="field">First name<input type="text" name="name" maxlength="30"></label>':''}<label class="field">Email<input type="email" name="email" placeholder="student@example.com"></label><button class="btn">Continue to demo dashboard</button><button type="button" class="btn ghost" data-act="close">Cancel</button></form>`);
+}
+
+/* ===== Events ===== */
+const A = {
+ go:v => location.hash = v,
+ scroll:v => { $('.nav').classList.remove('open'); $('#'+v).scrollIntoView(); },
+ navmenu:() => $('.nav').classList.toggle('open'),
+ drawer:() => { if (innerWidth <= 860) $('#app').classList.toggle('open'); else { S.mini = !S.mini; $('#app').classList.toggle('mini'); } },
+ sub:(v,el) => { S.sub = !S.sub; el.setAttribute('aria-expanded',S.sub); el.nextElementSibling.classList.toggle('hidden'); },
+ usermenu:() => $('#umenu').classList.toggle('hidden'),
+ auth:authModal, close:closeModal,
+ backdrop:(v,el,e) => { if (e.target===el) closeModal(); },
+ soon:() => toast('Planned for a later version.'), say:toast,
+ day:v => { S.day = +v; render(); },
+ courseTab:v => { S.courseTab = v; render(); }, cefrTab:v => { S.cefrTab = v; render(); }, mockType:v => { S.mockType = v; render(); },
+ course:v => modal(`<h2>${v} course preview</h2><ul class="list"><li>${icon('play')}<span>Unit 1: diagnostic lesson</span></li><li>${icon('book')}<span>Unit 2: reading and vocabulary</span></li><li>${icon('mic')}<span>Unit 3: speaking workshop</span></li></ul><p class="small muted" style="margin-bottom:14px">Lessons are not included in this prototype.</p><button class="btn" data-act="close">Close</button>`),
+ ask:ask,
+ quiz:v => { chatLog.push(['ai', +v ? '✔ Correct. Well done!' : 'Not quite. Try the other option.']); drawChat(); },
+ essay:v => { essay = v=='sample' ? SAMPLE : ''; result = ''; render(); },
+ analyse:analyse,
+ part:v => { stopSpeak(); sp.part = v; sp.i = 0; sp.sec = 0; sp.done = false; render(); },
+ nextq:() => { stopSpeak(); sp.i = (sp.i+1) % SPEAK[sp.part].q.length; sp.sec = 0; sp.done = false; render(); },
+ rec:toggleRec,
+ resetF:() => { S.f = {q:'',subject:'',region:'',district:'',qual:'',exp:0,mode:'',price:400}; render(); },
+ profile:v => { const x = TEACHERS[v]; modal(`<div class="row"><span class="photo">${icon('user')}</span><div><h3>${x.n}</h3><span class="tag n">Fictional demo profile</span></div></div><table style="margin:14px 0">${[['Teaches',x.subject],['Specialisation',x.spec],['Qualification',x.qual],['Experience',x.exp+' years'],['Location',x.district+', '+x.region],['Lessons',x.mode.join(', ')],['Price',x.price+',000 UZS per hour'],['Rating','★ '+x.rating+' (sample)']].map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table><div class="row"><button class="btn" data-act="save" data-v="${x.id}">${S.saved.has(x.id)?'Saved':'Save teacher'}</button><button class="btn ghost" data-act="close">Close</button></div>`); },
+ save:(v,el) => { S.saved.add(+v); el.textContent = 'Saved'; toast('Teacher saved for this session. Booking is not available yet.'); },
+ startExam:v => startExam([v]),
+ startMock:() => { const p = S.mockType=='full' ? ['Listening','Reading'] : ['Listening','Reading'].filter(k => S.skillSel[k]); p.length ? startExam(p) : toast('Select Listening or Reading to start a timed set.'); },
+ answer:v => { ex.ans[ex.i] = +v; render(); },
+ qgo:v => { if (window.speechSynthesis) speechSynthesis.cancel(); ex.i = +v; render(); },
+ flag:() => { ex.flags.has(ex.i) ? ex.flags.delete(ex.i) : ex.flags.add(ex.i); render(); },
+ askSubmit:() => { const left = ex.qs.length - Object.keys(ex.ans).length; modal(`<h2>Submit your answers?</h2><p style="margin:12px 0 18px">${left?`${left} question${left>1?'s are':' is'} unanswered.`:'All questions are answered.'}</p><div class="row"><button class="btn" data-act="doSubmit">Submit exam</button><button class="btn ghost" data-act="close">Keep working</button></div>`); },
+ doSubmit:finishExam,
+ speak:() => { if (!window.speechSynthesis) return toast('Audio is not supported here. Open the script instead.'); speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(Q.Listening.text); u.lang = 'en-GB'; u.rate = .92; speechSynthesis.speak(u); }
+};
+document.addEventListener('click', e => {
+ const pre = e.target.closest('[data-pre]');
+ if (pre) { e.preventDefault(); return startExam(['Listening']); }
+ if (!e.target.closest('.drop')) $('#umenu')?.classList.add('hidden');
+ if (!e.target.closest('.search')) $('#results')?.classList.add('hidden');
+ const el = e.target.closest('[data-act]');
+ if (el) A[el.dataset.act](el.dataset.v, el, e);
+});
+document.addEventListener('change', e => {
+ const el = e.target, k = el.dataset.change;
+ if (k=='lang') { S.lang = el.value; document.documentElement.lang = S.lang; render(); }
+ if (k=='task') { S.tasks[el.dataset.v][3] = el.checked; render(); }
+ if (k=='mockLevel') { S.mockLevel = el.value; render(); }
+ if (k=='skill') { S.skillSel[el.dataset.v] = el.checked; render(); }
+ if (k=='filter') { const key = el.dataset.v; S.f[key] = key=='exp' ? +el.value : el.value; if (key=='region') S.f.district = ''; render(); }
+});
+document.addEventListener('input', e => {
+ const el = e.target, k = el.dataset.input;
+ if (k=='essay') { essay = el.value; $('#wc').textContent = words(essay)+' words'; }
+ if (k=='tsearch') { S.f.q = el.value; $('#tlist').innerHTML = cards(); }
+ if (k=='price') { S.f.price = +el.value; $('#pv').textContent = el.value+',000 UZS'; $('#tlist').innerHTML = cards(); }
+ if (k=='search') {
+  const q = el.value.trim().toLowerCase(), box = $('#results');
+  const all = [...NAV.map(n => [t(n[0]),n[0]]),['Writing analysis','writing'],['Speaking practice','speaking'],['Reading practice','exam'],['Listening practice','mocks'],['Multilevel exam','cefr'],['Grammar help','tutor'],['Vocabulary help','tutor']];
+  const hit = all.filter(x => x[0].toLowerCase().includes(q)).slice(0,6);
+  box.innerHTML = hit.map(x => `<a href="#${x[1]}">${x[0]}</a>`).join('') || '<p class="muted small" style="padding:8px">No matching page.</p>';
+  box.classList.toggle('hidden', !q);
+ }
+});
+document.addEventListener('submit', e => {
+ e.preventDefault();
+ const f = e.target, d = new FormData(f);
+ if (f.dataset.form=='chat') { const q = d.get('q').trim(); if (q) { ask(q); f.reset(); } }
+ if (f.dataset.form=='auth') { const n = (d.get('name')||'').trim(); if (n) S.name = n; closeModal(); location.hash = 'dashboard'; if (S.route=='dashboard') render(); }
+ if (f.dataset.form=='settings') { S.name = d.get('name').trim() || 'Student'; render(); toast('Changes saved for this session.'); }
+});
+document.addEventListener('keydown', e => { if (e.key=='Escape') { closeModal(); $('#app')?.classList.remove('open'); } });
+
+/* ===== Router ===== */
+function render() {
+ $('#root').innerHTML = S.route=='home' ? landing() : shell(pages[S.route]());
+ if (S.route=='tutor') drawChat();
+}
+function route() {
+ const r = location.hash.slice(1);
+ if (S.route=='speaking') stopSpeak();
+ if (window.speechSynthesis) speechSynthesis.cancel();
+ S.route = pages[r] ? r : 'home';
+ closeModal(); render(); scrollTo({top:0,behavior:'instant'});
+}
+addEventListener('hashchange', route);
+route();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
