@@ -132,10 +132,10 @@ main{padding:18px 14px 96px}
 @media(max-width:600px){.g2,.g3{grid-template-columns:minmax(0,1fr)}.hero{padding:40px 0 48px}.sec{padding:52px 0}.card{padding:16px}.m{max-width:94%}}
 @media(max-width:380px){.wrap{padding:0 14px}.nav .wrap{gap:8px}.nav .logo .t{font-size:16px}.hero h1{font-size:32px}.preview .grid.g2{grid-template-columns:minmax(0,1fr)}.scale .lab{font-size:10px}}
 .hero .wrap>*,.split>*{min-width:0}
-.founder{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:center;max-width:860px;padding:28px}
-.founder .face{width:200px;height:200px;border-radius:28px;overflow:hidden;background:linear-gradient(135deg,var(--navy),var(--blue) 60%,var(--violet));display:grid;place-items:center;color:#fff;font:700 56px var(--display)}
+.founder{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:center;max-width:860px;padding:28px}
+.founder .face{width:240px;aspect-ratio:4/5;border-radius:24px;box-shadow:var(--shadow);overflow:hidden;background:linear-gradient(135deg,var(--navy),var(--blue) 60%,var(--violet));display:grid;place-items:center;color:#fff;font:700 56px var(--display)}
 .founder .face img{width:100%;height:100%;object-fit:cover}.founder h2{margin-bottom:8px}.founder p{margin-top:12px}
-@media(max-width:600px){.founder{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:22px}.founder .face{width:150px;height:150px}}
+@media(max-width:600px){.founder{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:22px}.founder .face{width:min(240px,100%)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -170,12 +170,12 @@ let toastT;
 function toast(msg) { $$('.toast').forEach(t => t.remove()); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = msg; document.body.append(d); clearTimeout(toastT); toastT = setTimeout(() => d.remove(), 2800); }
 
 /* ===== Language preview (navigation and headline) ===== */
-/* ===== Founder block: put the photo file name here, e.g. 'asoschi.jpg' ===== */
-const FOUNDER_PHOTO = '';
+/* ===== Founder block: put the photo file name here, used on the About page ===== */
+const FOUNDER_PHOTO = 'asoschi.jpg';
 const ABOUT = {
- en:{title:'About the founder',name:'Nilufar Qudratova',role:'Founder of the project',text:['I am from Shahrisabz and study English teaching at Shahrisabz State University.','I started this platform to make preparing for the Multilevel exam easier for English learners. The app was built with the help of AI.'],note:'This is an early prototype. Your feedback helps to improve it.'},
- uz:{title:'Asoschi haqida',name:'Nilufar Qudratova',role:'Loyiha asoschisi',text:['Shahrisabzdanman, Shahrisabz davlat universitetida ingliz tili o‘qitish yo‘nalishida o‘qiyman.','Ingliz tili o‘rganuvchilarga Multilevel imtihoniga tayyorlanishni osonlashtirish uchun shu platformani boshladim. Ilova AI yordamida yaratildi.'],note:'Bu dastlabki namuna. Fikringiz uni yaxshilashga yordam beradi.'},
- ru:{title:'Об основателе',name:'Nilufar Qudratova',role:'Основатель проекта',text:['Я из Шахрисабза, изучаю преподавание английского языка в Шахрисабзском государственном университете.','Я начинаю этот проект, чтобы изучающим английский было проще готовиться к экзамену Multilevel. Приложение создано с помощью ИИ.'],note:'Это ранний прототип. Ваши отзывы помогут сделать его лучше.'}
+ en:{title:'About the founder',name:'Nilufar Qudratova',role:'Founder of the project',text:['I am from Shahrisabz and study English teaching at Shahrisabz State Pedagogical Institute.','I started this platform to make preparing for the Multilevel exam easier for English learners. The app was built with the help of AI.'],note:'This is an early prototype. Your feedback helps to improve it.'},
+ uz:{title:'Asoschi haqida',name:'Nilufar Qudratova',role:'Loyiha asoschisi',text:['Shahrisabzdanman, Shahrisabz davlat pedagogika institutida ingliz tili o‘qitish yo‘nalishida o‘qiyman.','Ingliz tili o‘rganuvchilarga Multilevel imtihoniga tayyorlanishni osonlashtirish uchun shu platformani boshladim. Ilova AI yordamida yaratildi.'],note:'Bu dastlabki namuna. Fikringiz uni yaxshilashga yordam beradi.'},
+ ru:{title:'Об основателе',name:'Nilufar Qudratova',role:'Основатель проекта',text:['Я из Шахрисабза, изучаю преподавание английского языка в Шахрисабзском государственном педагогическом институте.','Я начинаю этот проект, чтобы изучающим английский было проще готовиться к экзамену Multilevel. Приложение создано с помощью ИИ.'],note:'Это ранний прототип. Ваши отзывы помогут сделать его лучше.'}
 };
 function aboutCard() {
  const a = ABOUT[S.lang];
